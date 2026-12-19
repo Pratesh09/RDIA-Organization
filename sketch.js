@@ -1,5 +1,14 @@
+(function ensureFavicon() {
+  if (document.querySelector('link[rel~="icon"]')) return;
+  const link = document.createElement('link');
+  link.rel = 'icon';
+  link.type = 'image/png';
+  link.href = 'favicon.png';
+  document.head.appendChild(link);
+})();
+
 const RANKS = {
-  'A': 'Administrator (6 max)',
+  'A': 'Administrator',
   'MX': 'Moderator',
   'C': 'Co-ordinator',
   'M': 'Manager',
@@ -432,90 +441,136 @@ app.innerHTML = `
             </div>
           </div>
 
-          <div id="create-project-panel" class="hidden glass-card rounded-2xl p-6 border-emerald-500/40 space-y-4">
-            <div class="flex items-center justify-between border-b border-[#1a253a] pb-3">
-              <h4 class="font-mono text-sm font-bold text-emerald-400 uppercase">CREATE PROJECT SCREEN</h4>
-              <button type="button" onclick="toggleCreatePanel(null)" class="font-mono text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-300">CLOSE</button>
-            </div>
-            <div class="rounded-xl p-3 bg-[#06090f] border border-[#1a253a] font-mono flex items-center justify-between">
-              <span id="prev-proj-code" class="text-base font-extrabold text-emerald-400">R-G-005</span>
-              <span id="prev-proj-meta" class="text-xs text-slate-400">Research • Ground</span>
-            </div>
-            <form id="project-form" class="space-y-3">
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <select id="p-branch" class="font-mono text-xs px-3 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white"></select>
-                <select id="p-typecode" class="font-mono text-xs px-3 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white"></select>
-                <input id="p-serial" type="text" maxlength="3" placeholder="Serial No." required class="font-mono text-xs px-3 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white placeholder-slate-500" />
+          <div class="flex flex-wrap gap-2 border-b border-[#1a253a] pb-3">
+            <button type="button" id="ptab-btn-overview" onclick="switchPortalTab('overview')" class="font-mono text-xs px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold">Overview</button>
+            <button type="button" id="ptab-btn-telemetry" onclick="switchPortalTab('telemetry')" class="font-mono text-xs px-4 py-2 rounded-lg bg-[#0c121e] border border-[#1a253a] text-slate-300 hover:border-cyan-500/50 transition">Telemetry</button>
+          </div>
+
+          <div id="portal-tab-overview" class="space-y-6">
+            <div id="create-project-panel" class="hidden glass-card rounded-2xl p-6 border-emerald-500/40 space-y-4">
+              <div class="flex items-center justify-between border-b border-[#1a253a] pb-3">
+                <h4 class="font-mono text-sm font-bold text-emerald-400 uppercase">CREATE PROJECT SCREEN</h4>
+                <button type="button" onclick="toggleCreatePanel(null)" class="font-mono text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-300">CLOSE</button>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <input id="p-name" type="text" placeholder="Project Name" required class="text-xs px-3.5 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white placeholder-slate-500" />
-                <input id="p-domain" type="text" placeholder="Domain / Type" required class="text-xs px-3.5 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white placeholder-slate-500" />
-                <select id="p-status" class="font-mono text-xs px-3 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white"></select>
+              <div class="rounded-xl p-3 bg-[#06090f] border border-[#1a253a] font-mono flex items-center justify-between">
+                <span id="prev-proj-code" class="text-base font-extrabold text-emerald-400">R-G-005</span>
+                <span id="prev-proj-meta" class="text-xs text-slate-400">Research • Ground</span>
               </div>
-              <textarea id="p-desc" rows="2" placeholder="Project Description" required class="w-full text-xs px-3.5 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white placeholder-slate-500"></textarea>
-              <button type="submit" class="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-bold text-xs uppercase">Save Project</button>
-            </form>
-          </div>
+              <form id="project-form" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <select id="p-branch" class="font-mono text-xs px-3 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white"></select>
+                  <select id="p-typecode" class="font-mono text-xs px-3 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white"></select>
+                  <input id="p-serial" type="text" maxlength="3" placeholder="Serial No." required class="font-mono text-xs px-3 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white placeholder-slate-500" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input id="p-name" type="text" placeholder="Project Name" required class="text-xs px-3.5 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white placeholder-slate-500" />
+                  <input id="p-domain" type="text" placeholder="Domain / Type" required class="text-xs px-3.5 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white placeholder-slate-500" />
+                  <select id="p-status" class="font-mono text-xs px-3 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white"></select>
+                </div>
+                <textarea id="p-desc" rows="2" placeholder="Project Description" required class="w-full text-xs px-3.5 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white placeholder-slate-500"></textarea>
+                <button type="submit" class="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-bold text-xs uppercase">Save Project</button>
+              </form>
+            </div>
 
-          <div id="create-object-panel" class="hidden glass-card rounded-2xl p-6 border-cyan-500/40 space-y-4">
-            <div class="flex items-center justify-between border-b border-[#1a253a] pb-3">
-              <h4 class="font-mono text-sm font-bold text-cyan-400 uppercase">CREATE RESEARCH OBJECT SCREEN</h4>
-              <button type="button" onclick="toggleCreatePanel(null)" class="font-mono text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-300">CLOSE</button>
-            </div>
-            <div class="rounded-xl p-3 bg-[#06090f] border border-[#1a253a] font-mono flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span id="prev-obj-code" class="text-base font-extrabold text-white">OBJ-005</span>
-              <span id="prev-obj-class" class="px-2 py-0.5 rounded font-bold cls-safe">SAFE</span>
-              <span id="prev-obj-dr" class="text-slate-300">1 // DARK • 1 // NOTICE</span>
-            </div>
-            <form id="object-form" class="space-y-3">
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <input id="o-serial" type="text" maxlength="3" placeholder="Serial No." required class="font-mono text-xs px-3 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white placeholder-slate-500" />
-                <input id="o-name" type="text" placeholder="Object Name" required class="text-xs px-3.5 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white placeholder-slate-500" />
-                <select id="o-cat" class="font-mono text-xs px-3 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white">
-                  <option value="TERRESTRIAL">TERRESTRIAL</option>
-                  <option value="EXTRA TERRESTRIAL">EXTRA TERRESTRIAL</option>
-                  <option value="UNEXPLAINED">UNEXPLAINED</option>
-                </select>
-                <select id="o-status" class="font-mono text-xs px-3 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white"></select>
+            <div id="create-object-panel" class="hidden glass-card rounded-2xl p-6 border-cyan-500/40 space-y-4">
+              <div class="flex items-center justify-between border-b border-[#1a253a] pb-3">
+                <h4 class="font-mono text-sm font-bold text-cyan-400 uppercase">CREATE RESEARCH OBJECT SCREEN</h4>
+                <button type="button" onclick="toggleCreatePanel(null)" class="font-mono text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-300">CLOSE</button>
               </div>
-              <select id="o-itemclass" class="w-full font-mono text-xs px-3 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white"></select>
-              <textarea id="o-desc" rows="2" placeholder="Object Description" required class="w-full text-xs px-3.5 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white placeholder-slate-500"></textarea>
-              <button type="submit" class="px-5 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-mono font-bold text-xs uppercase">Save Research Object</button>
-            </form>
+              <div class="rounded-xl p-3 bg-[#06090f] border border-[#1a253a] font-mono flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span id="prev-obj-code" class="text-base font-extrabold text-white">OBJ-005</span>
+                <span id="prev-obj-class" class="px-2 py-0.5 rounded font-bold cls-safe">SAFE</span>
+                <span id="prev-obj-dr" class="text-slate-300">1 // DARK • 1 // NOTICE</span>
+              </div>
+              <form id="object-form" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <input id="o-serial" type="text" maxlength="3" placeholder="Serial No." required class="font-mono text-xs px-3 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white placeholder-slate-500" />
+                  <input id="o-name" type="text" placeholder="Object Name" required class="text-xs px-3.5 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white placeholder-slate-500" />
+                  <select id="o-cat" class="font-mono text-xs px-3 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white">
+                    <option value="TERRESTRIAL">TERRESTRIAL</option>
+                    <option value="EXTRA TERRESTRIAL">EXTRA TERRESTRIAL</option>
+                    <option value="UNEXPLAINED">UNEXPLAINED</option>
+                  </select>
+                  <select id="o-status" class="font-mono text-xs px-3 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white"></select>
+                </div>
+                <select id="o-itemclass" class="w-full font-mono text-xs px-3 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white"></select>
+                <textarea id="o-desc" rows="2" placeholder="Object Description" required class="w-full text-xs px-3.5 py-2.5 rounded-lg bg-[#06090f] border border-[#1a253a] text-white placeholder-slate-500"></textarea>
+                <button type="submit" class="px-5 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-mono font-bold text-xs uppercase">Save Research Object</button>
+              </form>
+            </div>
+
+            <div id="edit-screen" class="hidden glass-card rounded-2xl p-6 border-amber-400/50 space-y-4">
+              <div class="flex items-center justify-between border-b border-[#1a253a] pb-3">
+                <h4 id="edit-screen-title" class="font-mono text-sm font-bold text-amber-400 uppercase">EDIT PROPERTY SCREEN</h4>
+                <button type="button" onclick="closeEditScreen()" class="font-mono text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-300">CANCEL</button>
+              </div>
+              <div id="edit-form-container"></div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-6">
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <h4 class="font-mono text-xs font-bold text-emerald-400 uppercase">// PROJECTS REGISTRY &amp; EDITOR</h4>
+                <span id="proj-perm-badge" class="font-mono text-[10px] text-slate-400"></span>
+              </div>
+              <div id="portal-projects-list" class="space-y-3"></div>
+            </div>
+
+            <div id="portal-objects-section" class="glass-card rounded-2xl p-6">
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <h4 class="font-mono text-xs font-bold text-cyan-400 uppercase">// RESEARCH OBJECTS REGISTRY &amp; EDITOR</h4>
+                <span id="obj-perm-badge" class="font-mono text-[10px] text-slate-400"></span>
+              </div>
+              <div id="portal-objects-list" class="space-y-3"></div>
+            </div>
           </div>
 
-          <div id="edit-screen" class="hidden glass-card rounded-2xl p-6 border-amber-400/50 space-y-4">
-            <div class="flex items-center justify-between border-b border-[#1a253a] pb-3">
-              <h4 id="edit-screen-title" class="font-mono text-sm font-bold text-amber-400 uppercase">EDIT PROPERTY SCREEN</h4>
-              <button type="button" onclick="closeEditScreen()" class="font-mono text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-300">CANCEL</button>
-            </div>
-            <div id="edit-form-container"></div>
-          </div>
+          <div id="portal-tab-telemetry" class="hidden space-y-6">
+            <div class="glass-card rounded-2xl p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h4 class="font-mono text-xs font-bold text-cyan-400 uppercase">// TELEMETRY CONSOLES</h4>
+                <span class="font-mono text-[10px] text-slate-400">ALL RANKS: RADAR • RESEARCH [R]: CONTAINMENT</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 rounded-xl bg-[#06090f] border border-[#1a253a] flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="font-mono text-[10px] text-emerald-400 uppercase mb-1">OPEN ACCESS // ALL RANKS</div>
+                    <h5 class="text-base font-bold text-white">AEGIS Airspace Radar</h5>
+                    <p class="text-xs text-slate-400 mt-1">Live radar telemetry interface accessible to all authenticated RDIA staff.</p>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="openTelemetryFrame('https://pratesh09.github.io/Radar/', 'AEGIS Airspace Radar')" class="font-mono text-xs px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold">LOAD IN PORTAL</button>
+                    <a href="https://pratesh09.github.io/Radar/" target="_blank" rel="noopener noreferrer" class="font-mono text-xs px-3.5 py-2 rounded-lg bg-[#0c121e] border border-[#1a253a] text-cyan-400 hover:border-cyan-500/50">OPEN TAB &nearr;</a>
+                  </div>
+                </div>
 
-          <div class="glass-card rounded-2xl p-6">
-            <div class="flex items-center justify-between gap-3 mb-4">
-              <h4 class="font-mono text-xs font-bold text-emerald-400 uppercase">// PROJECTS REGISTRY &amp; EDITOR</h4>
-              <span id="proj-perm-badge" class="font-mono text-[10px] text-slate-400"></span>
+                <div id="telemetry-containment-card" class="p-4 rounded-xl bg-[#06090f] border border-[#1a253a] flex flex-col justify-between gap-3">
+                  <div>
+                    <div id="containment-access-badge" class="font-mono text-[10px] text-cyan-400 uppercase mb-1">RESEARCH [R] ONLY</div>
+                    <h5 class="text-base font-bold text-white">RDIA Containment</h5>
+                    <p id="containment-access-desc" class="text-xs text-slate-400 mt-1">Containment telemetry and anomaly monitoring console restricted to Research [R] IDs.</p>
+                  </div>
+                  <div id="containment-actions" class="flex flex-wrap gap-2"></div>
+                </div>
+              </div>
             </div>
-            <div id="portal-projects-list" class="space-y-3"></div>
-          </div>
 
-          <div id="portal-objects-section" class="glass-card rounded-2xl p-6">
-            <div class="flex items-center justify-between gap-3 mb-4">
-              <h4 class="font-mono text-xs font-bold text-cyan-400 uppercase">// RESEARCH OBJECTS REGISTRY &amp; EDITOR</h4>
-              <span id="obj-perm-badge" class="font-mono text-[10px] text-slate-400"></span>
+            <div id="telemetry-frame-wrapper" class="hidden glass-card rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between border-b border-[#1a253a] pb-2">
+                <span id="telemetry-frame-title" class="font-mono text-xs text-cyan-400 uppercase">TELEMETRY FEED</span>
+                <button type="button" onclick="closeTelemetryFrame()" class="font-mono text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-300">CLOSE</button>
+              </div>
+              <iframe id="telemetry-frame" src="" title="RDIA Telemetry Feed" class="w-full h-[520px] rounded-xl border border-[#1a253a] bg-[#06090f]"></iframe>
             </div>
-            <div id="portal-objects-list" class="space-y-3"></div>
-          </div>
 
-          <div class="glass-card rounded-2xl p-6">
-            <h4 class="font-mono text-xs font-bold text-emerald-400 uppercase mb-3">// V-ROV [R-G-001] I2C TELEMETRY</h4>
-            <div class="lcd-screen rounded-lg p-4 font-mono text-sm mb-4">
-              <div id="lcd-1">DIST: 120cm  OK</div>
-              <div id="lcd-2" class="mt-1">RIVER: N/A</div>
+            <div class="glass-card rounded-2xl p-6">
+              <h4 class="font-mono text-xs font-bold text-emerald-400 uppercase mb-3">// V-ROV [R-G-001] I2C TELEMETRY</h4>
+              <div class="lcd-screen rounded-lg p-4 font-mono text-sm mb-4">
+                <div id="lcd-1">DIST: 120cm  OK</div>
+                <div id="lcd-2" class="mt-1">RIVER: N/A</div>
+              </div>
+              <label class="block font-mono text-xs text-slate-400 mb-1">Ultrasonic Distance: <span id="dist-label" class="text-cyan-400">120 cm</span></label>
+              <input id="dist-slider" type="range" min="5" max="300" value="120" class="w-full accent-cyan-400" />
             </div>
-            <label class="block font-mono text-xs text-slate-400 mb-1">Ultrasonic Distance: <span id="dist-label" class="text-cyan-400">120 cm</span></label>
-            <input id="dist-slider" type="range" min="5" max="300" value="120" class="w-full accent-cyan-400" />
           </div>
         </div>
       </div>
@@ -556,6 +611,69 @@ function canEditProjectItem(project) {
 function canEditObjects() {
   return Boolean(currentOperative && currentOperative.branch === 'R' && (currentOperative.rank === 'MX' || currentOperative.rank === 'A'));
 }
+
+function canAccessContainment() {
+  return Boolean(currentOperative && currentOperative.branch === 'R');
+}
+
+window.switchPortalTab = function(tab) {
+  const isTelemetry = tab === 'telemetry';
+  document.getElementById('portal-tab-overview').classList.toggle('hidden', isTelemetry);
+  document.getElementById('portal-tab-telemetry').classList.toggle('hidden', !isTelemetry);
+
+  document.getElementById('ptab-btn-overview').className = isTelemetry
+    ? 'font-mono text-xs px-4 py-2 rounded-lg bg-[#0c121e] border border-[#1a253a] text-slate-300 hover:border-cyan-500/50 transition'
+    : 'font-mono text-xs px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold';
+
+  document.getElementById('ptab-btn-telemetry').className = isTelemetry
+    ? 'font-mono text-xs px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold'
+    : 'font-mono text-xs px-4 py-2 rounded-lg bg-[#0c121e] border border-[#1a253a] text-slate-300 hover:border-cyan-500/50 transition';
+
+  if (isTelemetry) {
+    renderTelemetryPermissions();
+  }
+};
+
+function renderTelemetryPermissions() {
+  const badge = document.getElementById('containment-access-badge');
+  const desc = document.getElementById('containment-access-desc');
+  const actions = document.getElementById('containment-actions');
+  const card = document.getElementById('telemetry-containment-card');
+  if (!badge || !desc || !actions || !card) return;
+
+  if (canAccessContainment()) {
+    card.className = 'p-4 rounded-xl bg-[#06090f] border border-cyan-500/40 flex flex-col justify-between gap-3';
+    badge.className = 'font-mono text-[10px] text-emerald-400 uppercase mb-1';
+    badge.textContent = 'AUTHORIZED // RESEARCH [R]';
+    desc.textContent = 'Containment telemetry and anomaly monitoring console unlocked for your Research ID.';
+    actions.innerHTML = `
+      <button type="button" onclick="openTelemetryFrame('https://pratesh09.github.io/RDIA.Containment/', 'RDIA Containment')" class="font-mono text-xs px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold">LOAD IN PORTAL</button>
+      <a href="https://pratesh09.github.io/RDIA.Containment/" target="_blank" rel="noopener noreferrer" class="font-mono text-xs px-3.5 py-2 rounded-lg bg-[#0c121e] border border-[#1a253a] text-cyan-400 hover:border-cyan-500/50">OPEN TAB &nearr;</a>
+    `;
+  } else {
+    card.className = 'p-4 rounded-xl bg-red-500/5 border border-red-500/30 flex flex-col justify-between gap-3';
+    badge.className = 'font-mono text-[10px] text-red-400 uppercase mb-1';
+    badge.textContent = 'RESTRICTED // RESEARCH [R] ONLY';
+    desc.textContent = 'Your operative branch is not authorized to access RDIA Containment.';
+    actions.innerHTML = `
+      <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-red-500/15 border border-red-500/30 text-red-300">LOCKED</span>
+    `;
+  }
+}
+
+window.openTelemetryFrame = function(url, title) {
+  if (url.includes('RDIA.Containment') && !canAccessContainment()) return;
+  document.getElementById('telemetry-frame-title').textContent = title;
+  document.getElementById('telemetry-frame').src = url;
+  document.getElementById('telemetry-frame-wrapper').classList.remove('hidden');
+};
+
+window.closeTelemetryFrame = function() {
+  const frame = document.getElementById('telemetry-frame');
+  const wrapper = document.getElementById('telemetry-frame-wrapper');
+  if (frame) frame.src = '';
+  if (wrapper) wrapper.classList.add('hidden');
+};
 
 function syncResearchBranchSections() {
   const showInlineRobjs = hasResearchAccess() && activeBranchScope === 'R';
@@ -620,6 +738,7 @@ window.showScreen = function(name) {
     if (canViewObjects()) {
       renderPortalObjects();
     }
+    renderTelemetryPermissions();
   }
   window.scrollTo({ top: 0, behavior: 'auto' });
 };
@@ -1081,11 +1200,6 @@ document.getElementById('staff-login-form').addEventListener('submit', e => {
   }
 
   const adminName = findAdminLabel(val);
-  if (parsed.rank === 'A' && !adminName) {
-    errText.textContent = 'ACCESS DENIED: Administrator limit reached.';
-    errBox.classList.remove('hidden');
-    return;
-  }
 
   currentOperative = parsed;
   if (isNonResearchOperative()) {
@@ -1105,6 +1219,8 @@ document.getElementById('staff-login-form').addEventListener('submit', e => {
   renderProjects(activeProjectFilter);
   renderPortalProjects();
   renderPortalObjects();
+  switchPortalTab('overview');
+  renderTelemetryPermissions();
 });
 
 document.getElementById('logout-btn').addEventListener('click', () => {
@@ -1112,6 +1228,8 @@ document.getElementById('logout-btn').addEventListener('click', () => {
   activeBranchScope = 'ALL';
   closeEditScreen();
   toggleCreatePanel(null);
+  closeTelemetryFrame();
+  switchPortalTab('overview');
   syncResearchBranchSections();
   renderProjects(activeProjectFilter);
   document.getElementById('portal-dashboard-view').classList.add('hidden');
@@ -1274,6 +1392,7 @@ document.addEventListener('keydown', (e) => {
     if (typeof window.closeProjectDetail === 'function') window.closeProjectDetail();
     if (typeof window.closeEditScreen === 'function') window.closeEditScreen();
     if (typeof window.toggleCreatePanel === 'function') window.toggleCreatePanel(null);
+    if (typeof window.closeTelemetryFrame === 'function') window.closeTelemetryFrame();
     if (isFormField && typeof e.target.blur === 'function') e.target.blur();
     return;
   }
